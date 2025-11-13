@@ -14,7 +14,7 @@
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Un clúster de Kubernetes (ej. Minikube) funcional.
   * `kubectl` configurado para apuntar a tu clúster.
@@ -22,7 +22,9 @@
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Descargar Istio
 
@@ -78,6 +80,7 @@ istiod-d468976dc-fcx4g                  1/1     Running   0          5m12s
 
 *(Nota: Los addons como Kiali deben instalarse por separado; ver Práctica 4).*
 
+</details>
 -----
 
 -----
@@ -92,13 +95,15 @@ istiod-d468976dc-fcx4g                  1/1     Running   0          5m12s
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado (ver Práctica 1).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Habilitar la Inyección en un Namespace
 
@@ -121,7 +126,7 @@ kubectl apply -f samples/httpbin/httpbin.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Comprobar los Contenedores del Pod
 
@@ -143,6 +148,8 @@ NAME                       READY   STATUS    RESTARTS   AGE
 httpbin-55cd96544b-j7kvd   2/2     Running   0          1m
 ```
 
+</details>
+
 -----
 
 -----
@@ -157,14 +164,16 @@ httpbin-55cd96544b-j7kvd   2/2     Running   0          1m
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado (Práctica 1).
   * `httpbin` desplegado con sidecar (Práctica 2).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear el Gateway
 
@@ -225,7 +234,7 @@ kubectl apply -f httpbin-virtualservice.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Obtener la IP del Ingress Gateway
 
@@ -265,7 +274,7 @@ curl http://$GATEWAY_URL/headers
 
 Si obtienes una respuesta JSON de `httpbin`, la configuración es exitosa.
 
------
+</details>
 
 -----
 
@@ -279,14 +288,16 @@ Si obtienes una respuesta JSON de `httpbin`, la configuración es exitosa.
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado (Práctica 1).
   * Estar en el directorio de Istio (ej. `istio-1.2X.X`).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Instalar los Addons
 
@@ -336,7 +347,7 @@ istioctl dashboard grafana
   * **Jaeger:** Se abre tu navegador mostrando la UI de Jaeger.
   * **Grafana:** Se abre tu navegador mostrando la UI de Grafana.
 
------
+</details>
 
 -----
 
@@ -350,7 +361,7 @@ istioctl dashboard grafana
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado con addons (Práctica 4).
   * `httpbin` desplegado (Práctica 2).
@@ -358,7 +369,9 @@ istioctl dashboard grafana
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Desplegar un "Cliente"
 
@@ -390,7 +403,7 @@ kubectl exec deploy/sleep -- curl http://httpbin.default:8000/ip
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Observar el Gráfico de Kiali
 
@@ -400,7 +413,7 @@ kubectl exec deploy/sleep -- curl http://httpbin.default:8000/ip
 
 Deberías ver un gráfico claro con una flecha animada que va desde `sleep` hasta `httpbin`, confirmando que Kiali ve el tráfico.
 
------
+</details>
 
 -----
 
@@ -414,14 +427,16 @@ Deberías ver un gráfico claro con una flecha animada que va desde `sleep` hast
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado (Práctica 1).
   * `httpbin` y `sleep` desplegados (Prácticas 2 y 5).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Verificar el mTLS Permisivo (por defecto)
 
@@ -457,7 +472,7 @@ kubectl apply -f mtls-strict.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Verificación 3.1: El tráfico válido (mTLS) sigue funcionando
 
@@ -508,7 +523,7 @@ kubectl exec deploy/tmp-curl -n legacy -- curl -v http://httpbin.default:8000/ip
 
 La conexión **fallará** con un error `Connection reset by peer`, confirmando que el sidecar de `httpbin` rechazó el tráfico no cifrado.
 
------
+</details>
 
 -----
 
@@ -552,8 +567,6 @@ Visita esa URL. Al recargar, las "Reviews" cambiarán aleatoriamente (sin estrel
 
 -----
 
------
-
 ## Práctica 7: Enrutamiento por Ruta (Path)
 
 **Nivel:** Intermedio
@@ -564,14 +577,16 @@ Visita esa URL. Al recargar, las "Reviews" cambiarán aleatoriamente (sin estrel
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado (perfil `demo`).
   * Aplicación `bookinfo` desplegada y accesible (ver arriba).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear el VirtualService
 
@@ -616,7 +631,7 @@ kubectl apply -f bookinfo-vs-productpage.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar la Funcionalidad
 
@@ -625,7 +640,7 @@ Visita tu URL de Bookinfo (`http://$GATEWAY_URL/productpage`).
   * La página debe cargar correctamente.
   * Si intentas visitar una ruta diferente, como `http://$GATEWAY_URL/reviews` (que no está definida en este VS), fallará o dará un 404.
 
------
+</details>
 
 -----
 
@@ -639,13 +654,15 @@ Visita tu URL de Bookinfo (`http://$GATEWAY_URL/productpage`).
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear las DestinationRules
 
@@ -699,7 +716,7 @@ kubectl apply -f reviews-vs-jason.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar como usuario anónimo
 
@@ -715,7 +732,7 @@ kubectl apply -f reviews-vs-jason.yaml
 
 (Haz "Sign out" para las siguientes prácticas).
 
------
+</details>
 
 -----
 
@@ -729,14 +746,16 @@ kubectl apply -f reviews-vs-jason.yaml
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` de la Práctica 8 aplicadas (para que Istio conozca `v1` y `v3`).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear el VirtualService de División de Tráfico
 
@@ -772,7 +791,7 @@ kubectl apply -f reviews-vs-canary-90-10.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Generar Tráfico
 
@@ -790,7 +809,7 @@ kubectl apply -f reviews-vs-canary-90-10.yaml
 2.  Ve al "Graph" del namespace `default` y activa "Traffic Distribution".
 3.  Verás que la flecha de `productpage` a `reviews` se divide, mostrando los porcentajes (ej. 90% a `v1` y 10% a `v3`).
 
------
+</deatils>
 
 -----
 
@@ -804,13 +823,12 @@ kubectl apply -f reviews-vs-canary-90-10.yaml
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` aplicadas (Práctica 8).
   * Enrutamiento configurado: usaremos el enrutamiento de la Práctica 8 (todo a `v1` excepto `jason` a `v2`).
 
-<!-- end list -->
 
 ```bash
 # Volvemos a aplicar el enrutamiento de 'jason' de la Práctica 8
@@ -819,7 +837,9 @@ kubectl apply -f reviews-vs-jason.yaml
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear el VirtualService con Inyección de Retraso
 
@@ -876,7 +896,7 @@ kubectl apply -f ratings-vs-delay.yaml
 1.  Haz "Sign in" como `jason`.
 2.  **Resultado:** La página tardará 7 segundos en cargar. Verás las "Reviews v2" (estrellas negras) y, después de los 7 segundos, aparecerán las estrellas (que vienen del servicio `ratings`).
 
------
+</details>
 
 -----
 
@@ -890,12 +910,12 @@ kubectl apply -f ratings-vs-delay.yaml
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` aplicadas (Práctica 8).
 
-<!-- end list -->
+
 
 ```bash
 # Limpiemos el retraso de la práctica anterior
@@ -904,7 +924,7 @@ kubectl delete virtualservice ratings
 
 -----
 
-### 2\. Pasos (Solución)
+### 2. Pasos (Solución)
 
 #### Paso 2.1: Crear el VirtualService con Inyección de Abort
 
@@ -940,7 +960,7 @@ kubectl apply -f ratings-vs-abort.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar la Página
 
@@ -948,7 +968,7 @@ kubectl apply -f ratings-vs-abort.yaml
 2.  Refresca la página.
 3.  **Resultado:** La página carga rápido, pero muestra un error en la sección de "Ratings": **"Ratings service is currently unavailable"**.
 
------
+</deatils>
 
 -----
 
@@ -962,12 +982,11 @@ kubectl apply -f ratings-vs-abort.yaml
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` aplicadas (Práctica 8).
 
-<!-- end list -->
 
 ```bash
 # Limpiemos la inyección de fallos anterior
@@ -976,7 +995,7 @@ kubectl delete virtualservice ratings
 
 -----
 
-### 2\. Pasos (Solución)
+### 2. Pasos (Solución)
 
 #### Paso 2.1: Inyectar un Retraso (Setup)
 
@@ -1040,7 +1059,7 @@ kubectl apply -f reviews-vs-timeout.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar la Página
 
@@ -1050,7 +1069,7 @@ kubectl apply -f reviews-vs-timeout.yaml
 
 *(Limpieza: `kubectl delete virtualservice reviews-delay reviews`)*
 
------
+</details>
 
 -----
 
@@ -1064,14 +1083,16 @@ kubectl apply -f reviews-vs-timeout.yaml
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` aplicadas (Práctica 8).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Inyectar un Fallo Intermitente (Setup)
 
@@ -1138,7 +1159,7 @@ kubectl apply -f ratings-vs-retries.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar la Página
 
@@ -1148,7 +1169,7 @@ kubectl apply -f ratings-vs-retries.yaml
 
 *(Limpieza: `kubectl delete virtualservice ratings-fault ratings`)*
 
------
+</details>
 
 -----
 
@@ -1162,14 +1183,16 @@ kubectl apply -f ratings-vs-retries.yaml
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` base aplicadas (Práctica 8).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear el Circuit Breaker (Outlier Detection)
 
@@ -1211,7 +1234,7 @@ kubectl apply -f reviews-dr-circuit-breaker.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Verificar Estadísticas de Envoy
 
@@ -1229,7 +1252,7 @@ Esta práctica es difícil de verificar visualmente. Usaremos `istioctl` para ve
 
 *(Limpieza: Vuelve a aplicar las `DestinationRules` normales: `kubectl apply -f samples/bookinfo/networking/destination-rule-all.yaml`)*
 
------
+</details>
 
 -----
 
@@ -1243,14 +1266,16 @@ Esta práctica es difícil de verificar visualmente. Usaremos `istioctl` para ve
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * (Limpia cualquier `VirtualService` de prácticas anteriores).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear la Política Deny-All
 
@@ -1276,7 +1301,7 @@ kubectl apply -f deny-all-default.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar la Página
 
@@ -1284,7 +1309,7 @@ kubectl apply -f deny-all-default.yaml
 2.  Refresca la página.
 3.  **Resultado:** Recibirás un error **`RBAC: access denied`** (Acceso denegado).
 
------
+</details>
 
 -----
 
@@ -1298,14 +1323,16 @@ kubectl apply -f deny-all-default.yaml
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * La política `deny-all-default.yaml` de la Práctica 15 debe estar aplicada.
   * mTLS en modo `PERMISSIVE` o `STRICT`.
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear la Política de Permiso (Allow)
 
@@ -1342,7 +1369,7 @@ kubectl apply -f allow-ingress-to-productpage.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar la Página
 
@@ -1352,7 +1379,7 @@ kubectl apply -f allow-ingress-to-productpage.yaml
 
 *(Limpieza: `kubectl delete authorizationpolicy --all -n default`)*
 
------
+</details>
 
 -----
 
@@ -1380,8 +1407,6 @@ kubectl apply -f allow-ingress-to-productpage.yaml
 
 -----
 
------
-
 ## Práctica 17: Controlar el Tráfico de Salida (Egress Gateway)
 
 **Nivel:** Avanzado
@@ -1392,7 +1417,7 @@ kubectl apply -f allow-ingress-to-productpage.yaml
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado y `sleep` pod corriendo.
   * Verifica que el tráfico sale directamente:
@@ -1403,7 +1428,9 @@ kubectl apply -f allow-ingress-to-productpage.yaml
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear un ServiceEntry
 
@@ -1496,7 +1523,7 @@ kubectl apply -f vs-route-to-egress.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar la Conectividad
 
@@ -1522,7 +1549,7 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 
 *(Limpieza: `kubectl delete serviceentry httpbin-org`, `kubectl delete gateway httpbin-egress-gateway`, `kubectl delete virtualservice route-to-egress`)*
 
------
+</details>
 
 -----
 
@@ -1536,14 +1563,16 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado y `sleep` pod corriendo.
   * (Limpia la Práctica 17 si la hiciste).
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear el ServiceEntry
 
@@ -1575,7 +1604,7 @@ kubectl apply -f se-httpbin-simple.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar la Conectividad de Nuevo
 
@@ -1595,7 +1624,7 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 
 *(Limpieza: `kubectl delete serviceentry httpbin-externo`)*
 
------
+</details>
 
 -----
 
@@ -1609,7 +1638,7 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado.
   * Aplicación `bookinfo` desplegada y accesible.
@@ -1617,7 +1646,9 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear la Política de Autenticación (RequestAuthentication)
 
@@ -1680,7 +1711,7 @@ kubectl apply -f jwt-authz-policy.yaml
 
 -----
 
-### 3\. Verificación
+### 3. Verificación
 
 #### Paso 3.1: Probar sin Token
 
@@ -1715,7 +1746,7 @@ curl -s "http://$GATEWAY_URL/productpage" --header "Authorization: Bearer un-tok
 
 *(Limpieza: `kubectl delete requestauthentication jwt-productpage`, `kubectl delete authorizationpolicy require-jwt-productpage`)*
 
------
+</details>
 
 -----
 
@@ -1729,7 +1760,7 @@ curl -s "http://$GATEWAY_URL/productpage" --header "Authorization: Bearer un-tok
 
 -----
 
-### 1\. Requisitos Previos
+### 1. Requisitos Previos
 
   * Istio instalado (perfil `demo`).
   * Namespace `default` con inyección habilitada.
@@ -1737,7 +1768,9 @@ curl -s "http://$GATEWAY_URL/productpage" --header "Authorization: Bearer un-tok
 
 -----
 
-### 2\. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear el Recurso `WasmPlugin`
 
@@ -1830,3 +1863,5 @@ Busca en la salida de `curl` las líneas que empiezan con `<` (cabeceras de resp
 La presencia de la cabecera `X-Wasm-Injected` confirma que el plugin Wasm está activo y modificando el tráfico.
 
 *(Limpieza: `kubectl delete wasmplugin header-injector-httpbin -n default`)*
+
+</details>
