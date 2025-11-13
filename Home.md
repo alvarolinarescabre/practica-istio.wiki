@@ -1,263 +1,141 @@
-# ¡Bienvenidos a la Práctica de Istio mTLS!
+# ¡Bienvenidos a la Prácticas de Istio!
 
-Práctica completa para configurar y verificar mTLS (mutual TLS) en Istio.
+¡Excelente\! Una más para la colección.
 
------
-
-## 🔒 Práctica: Configuración de mTLS Estricto en Istio
-
-Esta práctica te guiará desde la instalación de Istio en Minikube hasta el despliegue de aplicaciones de ejemplo y laS aplicación y verificación de mTLS en modo `STRICT`.
-
-### 🚗 Prerrequisitos
-
-Antes de comenzar, asegúrate de tener lo siguiente:
-
-1.  **Minikube:** Instalado y funcional dentro de WSL2.
-2.  **kubectl:** Instalado y configurado para comunicarse con tu clúster.
+Esta práctica es una de las más avanzadas y muestra el verdadero poder de extensibilidad de Istio: modificar el comportamiento del proxy (Envoy) directamente usando **WebAssembly (Wasm)**.
 
 -----
 
-### Paso 1: Iniciar tu Clúster de Minikube
+-----
 
-Iniciaremos Minikube asignándole suficientes recursos, ya que Istio es intensivo.
+# Práctica 20: Inyección de Filtros WebAssembly (Wasm)
 
-1.  Inicia Minikube:
+**Nivel:** Avanzado (¡El de verdad\!)
 
-    ```bash
-    minikube start --memory=8192 --cpus=4
-    ```
+**Objetivo:** Extender la funcionalidad del proxy Envoy de Istio inyectando un plugin WebAssembly (Wasm) personalizado. En esta práctica, usaremos un plugin de ejemplo para añadir una cabecera HTTP personalizada a las *respuestas* de un servicio, sin modificar el código de la aplicación.
 
-3.  Verifica que `kubectl` está apuntando al clúster de Minikube:
-
-    ```bash
-    kubectl config current-context
-    # Debería mostrar 'minikube'
-    ```
+**Componentes de Istio:** `WasmPlugin` (CRD)
 
 -----
 
-### Paso 2: Descargar e Instalar Istio
+## 1\. Requisitos Previos
 
-Usaremos `istioctl`, la herramienta de línea de comandos de Istio, para instalarlo.
-
-1.  Descarga la última versión de Istio:
-
+  * Istio instalado (perfil `demo`).
+  * Namespace `default` con inyección habilitada.
+  * Los pods `httpbin` y `sleep` desplegados (de las Prácticas 2 y 5).
     ```bash
-    curl -L https://istio.io/downloadIstio | sh -
-    ```
-
-2.  Esto creará una carpeta (por ejemplo, `istio-1.2X.X`). Entra en ella:
-
-    ```bash
-    # Reemplaza 'istio-1.2X.X' por el nombre de la carpeta descargada
-    cd istio-1.2X.X 
-    ```
-
-3.  Añade `istioctl` a tu variable `PATH` (solo para esta sesión):
-
-    ```bash
-    export PATH=$PWD/bin:$PATH
-    ```
-
-4.  Instala Istio usando el perfil `demo`. Este perfil es excelente para prácticas, ya que incluye herramientas de visibilidad como Kiali, Jaeger y Grafana.
-
-    ```bash
-    istioctl install --set profile=demo -y
-    ```
-
-5.  Verifica que los componentes de Istio se estén ejecutando en el namespace `istio-system`:
-
-    ```bash
-    kubectl get pods -n istio-system
-    ```
-
-    Espera a que todos los pods (como `istiod`, `istio-ingressgateway`, etc.) estén en estado `Running`.
-
------
-
-### Paso 3: Desplegar Aplicaciones de Ejemplo
-
-Para probar mTLS, necesitamos al menos dos servicios que se comuniquen entre sí.
-
-1.  **Habilitar la Inyección Automática de Sidecars:**
-    Istio funciona inyectando un "sidecar" (un proxy) en tus pods. Le diremos a Istio que haga esto automáticamente en el namespace `default`.
-
-    ```bash
-    kubectl label namespace default istio-injection=enabled
-    ```
-
-2.  **Desplegar `httpbin` y `sleep`:**
-    Usaremos las aplicaciones de ejemplo `httpbin` (un servidor) y `sleep` (un cliente) que vienen con Istio.
-
-    ```bash
-    # Desde la carpeta de Istio (istio-1.2X.X)
+    # Si no los tienes, desde la carpeta de Istio:
     kubectl apply -f samples/httpbin/httpbin.yaml
     kubectl apply -f samples/sleep/sleep.yaml
+
+    # Verifica que estén 2/2
+    kubectl get pods -l app=httpbin
+    kubectl get pods -l app=sleep
     ```
-
-3.  **Verificar los Pods:**
-    Espera a que ambos pods estén listos. Verás que tienen **2/2** contenedores (la aplicación + el sidecar de Istio).
-
-    ```bash
-    kubectl get pods
-    # SALIDA ESPERADA (similar a esto):
-    # NAME                      READY   STATUS    RESTARTS   AGE
-    # httpbin-f886f788f-j7kvd   2/2     Running   0          1m
-    # sleep-776b88b7b7-5p64z    2/2     Running   0          1m
-    ```
-
-    Si ves `2/2`, ¡la inyección del sidecar fue exitosa\!
 
 -----
 
-### Paso 4: Verificar la Comunicación (mTLS Permisivo)
+## 2\. Pasos (Solución)
 
-Por defecto, el perfil `demo` de Istio instala mTLS en modo `PERMISSIVE`. Esto significa que el tráfico *dentro* de la malla (con sidecar) usará mTLS, pero también se acepta tráfico en texto plano (sin mTLS).
+### Paso 2.1: Entender el Escenario
 
-1.  Vamos a hacer una llamada desde `sleep` (cliente) a `httpbin` (servidor):
+Queremos que *cada respuesta* del servicio `httpbin` incluya una nueva cabecera, por ejemplo: `X-Wasm-Injected: hello-world`. La aplicación `httpbin` no hace esto. En lugar de modificar su código, le diremos al *sidecar* de `httpbin` que intercepte todas las respuestas y añada esta cabecera antes de devolverla al cliente (el pod `sleep`).
 
-    ```bash
-    kubectl exec deploy/sleep -- curl http://httpbin.default:8000/ip
-    ```
+### Paso 2.2: Crear el Recurso `WasmPlugin`
 
-2.  Deberías obtener una respuesta JSON exitosa, mostrando el IP del pod `sleep`. Esto confirma que la comunicación básica funciona.
+Istio proporciona un CRD (Custom Resource Definition) llamado `WasmPlugin` para gestionar esto. Le dice a `istiod` que busque un módulo Wasm (compilado) en una URL (generalmente una imagen OCI en un registro como GHCR) y lo inyecte en los proxies de los pods que coincidan con un `selector`.
 
------
+Crea el archivo `httpbin-wasm-plugin.yaml`:
 
-### Paso 5: Forzar mTLS Estricto (STRICT)
+```yaml
+apiVersion: extensions.istio.io/v1alpha1
+kind: WasmPlugin
+metadata:
+  name: header-injector-httpbin
+  namespace: default # Importante: debe estar en el mismo namespace que el pod
+spec:
+  # 1. A qué pods aplicar este plugin
+  selector:
+    matchLabels:
+      app: httpbin # Aplicar solo a los pods de httpbin
+      
+  # 2. Dónde encontrar el plugin Wasm
+  # (Esta es una imagen OCI pública con un plugin de ejemplo)
+  url: oci://ghcr.io/istio-ecosystem/wasm-extensions/header-append:1.0.0
+  
+  # 3. Fase del filtro (cuándo debe ejecutarse)
+  phase: INBOUND_FILTER # Se ejecuta en el tráfico entrante al pod
 
-Ahora, vamos a forzar a que *todo* el tráfico dentro del namespace `default` **deba** usar mTLS. Cualquier tráfico en texto plano será rechazado.
-
-1.  Crea un archivo llamado `mtls-strict.yaml` con el siguiente contenido. Puedes usar `nano mtls-strict.yaml` o `vim mtls-strict.yaml`:
-
-    ```yaml
-    apiVersion: security.istio.io/v1beta1
-    kind: PeerAuthentication
-    metadata:
-      name: default
-      namespace: default
-    spec:
-      mtls:
-        mode: STRICT
-    ```
-
-2.  Aplica esta política:
-
-    ```bash
-    kubectl apply -f mtls-strict.yaml
-    ```
-
-    Esta política `PeerAuthentication` le dice a todos los workloads en el namespace `default` que solo acepten conexiones que vengan cifradas con mTLS.
-
------
-
-### Paso 6: Verificar que mTLS Estricto está Activo
-
-¿Cómo sabemos que realmente está funcionando? Tenemos tres métodos de verificación.
-
-#### Verificación 1: La comunicación (cifrada) sigue funcionando
-
-Si `sleep` (que tiene un sidecar) llama a `httpbin` (que también tiene uno), ambos negociarán mTLS automáticamente. La comunicación debería seguir funcionando.
-
-```bash
-kubectl exec deploy/sleep -- curl http://httpbin.default:8000/ip
+  # 4. Configuración específica para ESE plugin
+  # (Este plugin en particular lee esta config
+  # para saber qué cabeceras añadir)
+  pluginConfig:
+    headers:
+      response: # Añadir a las cabeceras de respuesta (response)
+        "X-Wasm-Injected": "hola-desde-wasm"
 ```
 
-Deberías seguir recibiendo una respuesta JSON exitosa. ¡Esto es bueno\! Significa que el tráfico válido (malla-a-malla) está siendo cifrado y permitido.
+### Paso 2.3: Aplicar el Recurso
 
-#### Verificación 2: Comprobar la identidad del cliente (Línea de Comandos)
+```bash
+kubectl apply -f httpbin-wasm-plugin.yaml
+```
 
-Esta es la prueba definitiva. Vamos a pedirle a `httpbin` que nos muestre las cabeceras que recibe. El sidecar de `httpbin` solo añadirá la cabecera `X-Forwarded-Client-Cert` si el cliente (`sleep`) presentó un certificado mTLS válido.
+### Paso 2.4: Esperar la Sincronización
 
-1.  Ejecuta este comando:
+`istiod` detectará este recurso y comenzará a enviar la nueva configuración a los sidecars de `httpbin`. Esto puede tardar unos segundos. Istio tiene que descargar la imagen OCI y cargar el módulo Wasm en el proxy Envoy.
 
+-----
+
+## 3\. Verificación
+
+### Paso 3.1: Comprobar el Estado del Plugin
+
+Puedes preguntarle a `istioctl` si el plugin se ha cargado correctamente en el pod.
+
+1.  Obtén el nombre del pod `httpbin`:
     ```bash
-    kubectl exec deploy/sleep -- curl http://httpbin.default:8000/headers
+    export HTTPBIN_POD=$(kubectl get pods -l app=httpbin -o jsonpath='{.items[0].metadata.name}')
     ```
-
-2.  Busca en la respuesta JSON la cabecera **`X-Forwarded-Client-Cert`**.
-
-    ```json
-    {
-      "headers": {
-        // ... otras cabeceras ...
-        "X-Forwarded-Client-Cert": "By=spiffe://cluster.local/ns/default/sa/sleep;Hash=...;Subject=...;URI=spiffe://cluster.local/ns/default/sa/httpbin"
-        // ... más cabeceras ...
-      }
-    }
-    ```
-
-    Si ves esa cabecera, **has verificado exitosamente que mTLS está activo**. `httpbin` recibió un certificado del cliente `sleep`, validado por Istio.
-
-#### Verificación 3: Romper la comunicación (La prueba de fuego)
-
-Ahora demostraremos que el modo `STRICT` realmente *rechaza* el tráfico no cifrado.
-
-1.  Crearemos un namespace nuevo *sin* inyección de Istio:
-
+2.  Comprueba el estado del Wasm:
     ```bash
-    kubectl create namespace legacy
+    istioctl proxy-config wasm $HTTPBIN_POD -o json
     ```
+    Deberías ver una entrada para `header-injector-httpbin` con el estado `"VmStatus": "Ok"` o `"PluginStatus": "Ok"`, indicando que se cargó.
 
-2.  Desplegaremos un pod simple de `curl` en este namespace `legacy`. Este pod **no tendrá un sidecar de Istio**.
+### Paso 3.2: Realizar una Petición (La prueba final)
 
-    ```bash
-    # Usamos kubectl run (aunque obsoleto, es rápido para esto)
-    kubectl run test-curl --image=curlimages/curl -n legacy -- sleep 3600
-    ```
+Ahora, usaremos `sleep` para llamar a `httpbin`. Usaremos `curl -v` (verbose) para poder ver las **cabeceras de respuesta**.
 
-3.  Espera a que el pod `test-curl` esté corriendo: `kubectl get pods -n legacy`.
+```bash
+kubectl exec deploy/sleep -- curl -v http://httpbin.default:8000/ip
+```
 
-4.  Ahora, intenta llamar a `httpbin` (en `default`) desde este nuevo pod (en `legacy`):
+### Paso 3.3: Inspeccionar la Salida
 
-    ```bash
-    kubectl exec deploy/test-curl -n legacy -- curl -v http://httpbin.default:8000/ip
-    ```
+Busca en la salida de `curl` las líneas que empiezan con `<`. Esas son las cabeceras de respuesta.
 
-5.  La conexión **fallará**. Después de unos segundos, verás un error de timeout o, más probablemente, un `Connection reset by peer`.
+```
+* Trying 10.104.13.125:8000...
+* Connected to httpbin.default (10.104.13.125) port 8000 (#0)
+> GET /ip HTTP/1.1
+> Host: httpbin.default:8000
+> User-Agent: curl/7.88.1
+> Accept: */*
+> 
+< HTTP/1.1 200 OK
+< server: gunicorn
+< date: Thu, 13 Nov 2025 18:10:00 GMT
+< content-type: application/json
+< content-length: 33
+< access-control-allow-origin: *
+< access-control-allow-credentials: true
+< x-envoy-upstream-service-time: 10
+< X-Wasm-Injected: hola-desde-wasm  <---------- ¡¡¡AQUÍ ESTÁ!!!
+< 
+{
+  "origin": "127.0.0.1, 10.244.0.1"
+}
+```
 
-    ```
-    * Trying 10.101.124.16:8000...
-    * Connected to httpbin.default (10.101.124.16) port 8000 (#0)
-    > GET /ip HTTP/1.1
-    > Host: httpbin.default:8000
-    > User-Agent: curl/7.88.1
-    > Accept: */*
-    >
-    * recv_response: Connection reset by peer
-    * Closing connection 0
-    curl: (56) recv_response: Connection reset by peer
-    ```
-
-    Esto sucede porque el pod `httpbin` (debido a la política `STRICT`) requiere un certificado mTLS, pero `test-curl` (sin sidecar) está intentando conectarse con texto plano (HTTP). El sidecar de `httpbin` ve la conexión no cifrada y la rechaza inmediatamente.
-
-#### Verificación 4: Visual con Kiali (Lo mejor)
-
-0. Instalar **kiali** y sus dependencias:
-
-   ```bash
-   kubectl apply -f samples/addons/prometheus.yaml
-   kubectl apply -f samples/addons/kiali.yaml
-   kubectl apply -f samples/addons/jaeger.yaml
-   kubectl apply -f samples/addons/grafana.yaml
-   ```
-
-1.  Abre el dashboard de Kiali. Kiali se instaló con el perfil `demo`.
-
-    ```bash
-    istioctl dashboard kiali
-    ```
-
-2.  Esto abrirá Kiali en tu navegador.
-
-3.  En el menú de la izquierda, ve a **Graph**.
-
-4.  Asegúrate de seleccionar el namespace `default` en el menú superior.
-
-5.  Deberías ver el tráfico fluyendo desde `sleep` hacia `httpbin`.
-
-6.  En la parte superior del gráfico, activa la opción "Display" y asegúrate de que **"Traffic Animation"** y **"Security"** estén marcados.
-
-7.  Verás un **icono de candado (🔒)** en la flecha de tráfico entre `sleep` y `httpbin`.
-
-8.  Pasa el ratón sobre el candado. Kiali te confirmará que el tráfico es **"mTLS (mutual TLS)"**. Esta es la confirmación visual más clara.
+Si ves la cabecera **`X-Wasm-Injected: hola-desde-wasm`**, ¡felicidades\! Has modificado con éxito el comportamiento del proxy Envoy en tiempo de ejecución usando WebAssembly, extendiendo la malla de servicios a tu voluntad.
