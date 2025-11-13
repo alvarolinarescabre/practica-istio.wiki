@@ -10,12 +10,10 @@ Esta práctica te guiará desde la instalación de Istio en Minikube hasta el de
 
 ### 🚗 Prerrequisitos
 
-Antes de comenzar, asegúrate de tener lo siguiente en tu entorno Windows 11:
+Antes de comenzar, asegúrate de tener lo siguiente:
 
-1.  **WSL2 con Ubuntu:** Tu terminal principal será la de Ubuntu dentro de WSL2.
-2.  **Minikube:** Instalado y funcional dentro de WSL2.
-3.  **kubectl:** Instalado y configurado para comunicarse con tu clúster.
-4.  **Docker Desktop (opcional pero recomendado):** Configurado para usar el backend de WSL2.
+1.  **Minikube:** Instalado y funcional dentro de WSL2.
+2.  **kubectl:** Instalado y configurado para comunicarse con tu clúster.
 
 -----
 
@@ -23,9 +21,7 @@ Antes de comenzar, asegúrate de tener lo siguiente en tu entorno Windows 11:
 
 Iniciaremos Minikube asignándole suficientes recursos, ya que Istio es intensivo.
 
-1.  Abre tu terminal de Ubuntu en WSL2.
-
-2.  Inicia Minikube:
+1.  Inicia Minikube:
 
     ```bash
     minikube start --memory=8192 --cpus=4
@@ -239,12 +235,12 @@ Ahora demostraremos que el modo `STRICT` realmente *rechaza* el tráfico no cifr
 
 0. Instalar **kiali** y sus dependencias:
 
-```bash
-kubectl apply -f samples/addons/prometheus.yaml
-kubectl apply -f samples/addons/kiali.yaml
-kubectl apply -f samples/addons/jaeger.yaml
-kubectl apply -f samples/addons/grafana.yaml
-```
+   ```bash
+   kubectl apply -f samples/addons/prometheus.yaml
+   kubectl apply -f samples/addons/kiali.yaml
+   kubectl apply -f samples/addons/jaeger.yaml
+   kubectl apply -f samples/addons/grafana.yaml
+   ```
 
 1.  Abre el dashboard de Kiali. Kiali se instaló con el perfil `demo`.
 
