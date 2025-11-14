@@ -787,7 +787,7 @@ Paso 3.3: Verificación con Kiali
 2.  Ve al "Graph" del namespace `default` y activa "Traffic Distribution".
 3.  Verás que la flecha de `productpage` a `reviews` se divide, mostrando los porcentajes (ej. 90% a `v1` y 10% a `v3`).
 
-</deatils>
+</details>
 
 -----
 
