@@ -1023,8 +1023,6 @@ spec:
 kubectl apply -f reviews-vs-delay.yaml
 ```
 
-*(Nota: El `fault` (retraso) y el `timeout` están ahora en VirtualServices. El retraso de 2s se aplica, el timeout de 1s también, y el timeout "gana".)*
-
 -----
 
 3. Verificación
