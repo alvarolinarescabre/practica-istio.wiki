@@ -547,6 +547,11 @@ export GATEWAY_URL=$INGRESS_HOST
 ```
 
 ```bash
+# Para acceder a la app desde el navegador hacemos port-forward:
+kubectl -n istio-system port-forward service/istio-ingressgateway 8080:80
+```
+
+```bash
 # Tu URL de Bookinfo es:
 echo "http://$GATEWAY_URL/productpage"
 ```
@@ -705,7 +710,7 @@ kubectl apply -f reviews-vs-jason.yaml
 
 Paso 3.1: Probar como usuario anónimo
 
-1.  Ve a tu URL `http://$GATEWAY_URL/productpage` en un navegador.
+1.  Ve a tu URL `http://$GATEWAY_URL/productpage` en un navegador (previamente ejecutar **prot-forward**).
 2.  Refresca la página varias veces.
 3.  **Resultado:** Siempre deberías ver la versión **sin estrellas** (Reviews v1).
 
