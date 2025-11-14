@@ -500,7 +500,7 @@ kubectl run tmp-curl -n legacy --image=curlimages/curl -- sleep 3600
 kubectl get pod -n legacy --no-headers
 
 # 4. Intentar la llamada (en texto plano)
-kubectl exec deploy/tmp-curl -n legacy -- curl -v http://httpbin.default:8000/ip
+kubectl exec tmp-curl -n legacy -- curl -v http://httpbin.default:8000/ip
 ```
 
 La conexión **fallará** con un error `Connection reset by peer`, confirmando que el sidecar de `httpbin` rechazó el tráfico no cifrado.
