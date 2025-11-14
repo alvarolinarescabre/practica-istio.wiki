@@ -392,9 +392,8 @@ kubectl exec deploy/sleep -- curl http://httpbin.default:8000/ip
 
 Paso 3.1: Observar el Gráfico de Kiali
 
-1.  En la UI de Kiali que abriste, ve a la sección **Graph**.
+1.  En la UI de Kiali que abriste, ve a la sección **Traffic Graph**.
 2.  Asegúrate de seleccionar el namespace **default** en la parte superior.
-3.  En el menú "Display", activa **"Traffic Animation"**.
 
 Deberías ver un gráfico claro con una flecha animada que va desde `sleep` hasta `httpbin`, confirmando que Kiali ve el tráfico.
 
