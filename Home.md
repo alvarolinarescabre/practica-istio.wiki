@@ -787,7 +787,11 @@ kubectl apply -f reviews-vs-canary-90-10.yaml
 Paso 3.1: Generar Tráfico
 
 1.  Ve a `http://$GATEWAY_URL/productpage` (asegúrate de estar "Signed out").
-2.  Refresca la página repetidamente (unas 10-20 veces).
+2.  Refresca la página repetidamente (unas 10-20 veces) o ejecuta esto en una terminal aparte (Para ello necesitas el port-forward):
+
+```bash
+while true; do curl http://127.0.0.1:8080/productpage; done
+```
 
 Paso 3.2: Observar el Resultado
 
