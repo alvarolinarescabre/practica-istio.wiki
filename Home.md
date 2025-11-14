@@ -45,7 +45,7 @@ cd istio-1.2X.X
 export PATH=$PWD/bin:$PATH
 ```
 
-#### Paso 2.3: Instalar Istio con el Perfil 'demo'
+Paso 2.3: Instalar Istio con el Perfil 'demo'
 
 El perfil `demo` es ideal para prácticas, ya que instala el núcleo de Istio y también los componentes de telemetría (Kiali, Jaeger, etc.).
 
@@ -100,7 +100,7 @@ istiod-d468976dc-fcx4g                  1/1     Running   0          5m12s
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Habilitar la Inyección en un Namespace
+Paso 2.1: Habilitar la Inyección en un Namespace
 
 Istio no inyecta sidecars en todos lados por defecto. Debes "opt-in" (incluir) un namespace etiquetándolo. Usaremos el namespace `default`.
 
@@ -638,7 +638,7 @@ Visita tu URL de Bookinfo (`http://$GATEWAY_URL/productpage`).
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
 
@@ -728,7 +728,7 @@ Paso 3.2: Probar como "jason"
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` de la Práctica 8 aplicadas (para que Istio conozca `v1` y `v3`).
@@ -814,8 +814,6 @@ Paso 3.3: Verificación con Kiali
 # Volvemos a aplicar el enrutamiento de 'jason' de la Práctica 8
 kubectl apply -f reviews-vs-jason.yaml
 ```
-
------
 
 **Solución:**
 <details>
@@ -906,7 +904,7 @@ kubectl delete virtualservice ratings
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear el VirtualService con Inyección de Abort
+Paso 2.1: Crear el VirtualService con Inyección de Abort
 
 Vamos a hacer que el servicio `ratings` devuelva un error HTTP 503 (Servicio No Disponible) al 100% del tráfico.
 
@@ -932,7 +930,7 @@ spec:
         subset: v1
 ```
 
-#### Paso 2.2: Aplicar el VirtualService
+Paso 2.2: Aplicar el VirtualService
 
 ```bash
 kubectl apply -f ratings-vs-abort.yaml
@@ -1246,7 +1244,7 @@ Esta práctica es difícil de verificar visualmente. Usaremos `istioctl` para ve
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * (Limpia cualquier `VirtualService` de prácticas anteriores).
@@ -1301,7 +1299,7 @@ Paso 3.1: Probar la Página
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * La política `deny-all-default.yaml` de la Práctica 15 debe estar aplicada.
   * mTLS en modo `PERMISSIVE` o `STRICT`.
@@ -1310,7 +1308,7 @@ Paso 3.1: Probar la Página
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear la Política de Permiso (Allow)
+Paso 2.1: Crear la Política de Permiso (Allow)
 
 Vamos a permitir explícitamente que el `istio-ingressgateway` (que usa una Service Account en `istio-system`) llame a `productpage`.
 
@@ -1508,7 +1506,7 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 # Debería seguir devolviendo 200
 ```
 
-#### Paso 3.2: Verificar los Logs del Egress Gateway
+Paso 3.2: Verificar los Logs del Egress Gateway
 
 1.  Obtén el nombre del pod de Egress:
     ```bash
