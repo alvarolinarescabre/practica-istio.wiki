@@ -350,7 +350,7 @@ istioctl dashboard grafana
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado con addons (Práctica 4).
   * `httpbin` desplegado (Práctica 2).
@@ -888,7 +888,7 @@ Paso 3.2: Probar como "jason"
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` aplicadas (Práctica 8).
