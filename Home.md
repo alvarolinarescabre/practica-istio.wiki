@@ -145,8 +145,6 @@ httpbin-55cd96544b-j7kvd   2/2     Running   0          1m
 
 -----
 
------
-
 ## Práctica 3: Exponer un Servicio con un Ingress Gateway
 
 **Nivel:** Básico
