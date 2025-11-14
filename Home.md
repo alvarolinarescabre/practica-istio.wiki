@@ -530,17 +530,23 @@ kubectl apply -f samples/bookinfo/networking/bookinfo-gateway.yaml
 # 4. Verifica que todos los pods estén 2/2 (Running)
 # (productpage, details-v1, ratings-v1, reviews-v1, reviews-v2, reviews-v3)
 kubectl get pods
+```
 
+```bash
 # 5. Obtén tu URL de acceso a Bookinfo (usar el método de la Práctica 3)
 # Si usas Minikube sin 'tunnel':
 export INGRESS_HOST=$(minikube ip)
 export INGRESS_PORT=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.spec.ports[?(@.name=="http2")].nodePort}')
 export GATEWAY_URL=$INGRESS_HOST:$INGRESS_PORT
+```
 
+```bash
 # Si usas 'minikube tunnel' o un proveedor de nube:
 export INGRESS_HOST=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
 export GATEWAY_URL=$INGRESS_HOST
+```
 
+```bash
 # Tu URL de Bookinfo es:
 echo "http://$GATEWAY_URL/productpage"
 ```
