@@ -1140,88 +1140,7 @@ Paso 3.1: Probar la Página
 
 -----
 
-## Práctica 14: Circuit Breaking
-
-**Nivel:** Intermedio
-
-**Objetivo:** Configurar un `DestinationRule` para implementar un "Circuit Breaker". Esto protege los servicios de ser sobrecargados por peticiones a un pod que está fallando, expulsándolo (ejecting) del pool de balanceo de carga temporalmente.
-
-**Componentes de Istio:** `DestinationRule` (sección `trafficPolicy.outlierDetection`)
-
------
-
-1. Requisitos Previos
-
-  * `bookinfo` desplegado y accesible.
-  * `DestinationRules` base aplicadas (Práctica 8).
-
-**Solución:**
-<details>
-<summary><b>Solución</b></summary>
-
-Paso 2.1: Crear el Circuit Breaker (Outlier Detection)
-
-Editaremos la `DestinationRule` del servicio `reviews`. Le diremos a los *clientes* (como `productpage`) que vigilen los pods de `reviews`.
-
-Si un pod de `reviews` falla 1 vez consecutiva con un 5xx, el sidecar cliente debe "expulsarlo" del pool de balanceo durante 1 minuto. (Usamos 1 fallo para que sea fácil de probar).
-
-Crea el archivo `reviews-dr-circuit-breaker.yaml`:
-
-```yaml
-apiVersion: networking.istio.io/v1alpha3
-kind: DestinationRule
-metadata:
-  name: reviews # Editamos la DR existente de 'reviews'
-spec:
-  host: reviews
-  subsets:
-  - name: v1
-    labels:
-      version: v1
-  - name: v2
-    labels:
-      version: v2
-  - name: v3
-    labels:
-      version: v3
-  trafficPolicy:
-    outlierDetection:
-      consecutive5xxErrors: 1 # Si falla 1 vez...
-      interval: 1s # ...en un intervalo de 1s...
-      baseEjectionTime: 1m # ...expulsar el pod por 1 minuto.
-```
-
-Paso 2.2: Aplicar el Circuit Breaker
-
-```bash
-kubectl apply -f reviews-dr-circuit-breaker.yaml
-```
-
------
-
-3. Verificación
-
-Paso 3.1: Verificar Estadísticas de Envoy
-
-Esta práctica es difícil de verificar visualmente. Usaremos `istioctl` para ver si Envoy ha detectado la expulsión (outlier detection).
-
-1.  Obtén el pod `productpage` (el *cliente* que aplica el circuit breaker):
-    ```bash
-    export PRODUCTPAGE_POD=$(kubectl get pods -l app=productpage -o jsonpath='{.items[0].metadata.name}')
-    ```
-2.  Pide las estadísticas de `outlier detection` del sidecar de `productpage` para el clúster `reviews`:
-    ```bash
-    istioctl proxy-stats clusters $PRODUCTPAGE_POD --cluster reviews.default.svc.cluster.local | grep outlier
-    ```
-3.  **Resultado:** Inicialmente, los contadores de expulsión (`outlier.ejections_total`) estarán en 0. Si inyectas fallos en `reviews` (Práctica 11) y generas carga, al volver a ejecutar este comando verás el contador incrementado.
-
-*(Limpieza: Vuelve a aplicar las `DestinationRules` normales: `kubectl apply -f samples/bookinfo/networking/destination-rule-all.yaml`)*
-
-</details>
-
------
-
-## Práctica 15: Política de Autorización (Deny All)
+## Práctica 14: Política de Autorización (Deny All)
 
 **Nivel:** Intermedio
 
@@ -1276,7 +1195,7 @@ Paso 3.1: Probar la Página
 
 -----
 
-## Práctica 16: Política de Autorización (Allow Specific)
+## Práctica 15: Política de Autorización (Allow Specific)
 
 **Nivel:** Intermedio
 
@@ -1368,7 +1287,7 @@ Paso 3.1: Probar la Página
 
 -----
 
-## Práctica 17: Controlar el Tráfico de Salida (Egress Gateway)
+## Práctica 16: Controlar el Tráfico de Salida (Egress Gateway)
 
 **Nivel:** Avanzado
 
@@ -1512,7 +1431,7 @@ Paso 3.2: Verificar los Logs del Egress Gateway
 
 -----
 
-## Práctica 18: Consumir un API Externa (ServiceEntry)
+## Práctica 17: Consumir un API Externa (ServiceEntry)
 
 **Nivel:** Avanzado
 
@@ -1585,7 +1504,7 @@ Paso 3.2: Verificación con Kiali (La prueba clave)
 
 -----
 
-## Práctica 19: Validación de JWT
+## Práctica 18: Validación de JWT
 
 **Nivel:** Avanzado
 
@@ -1705,7 +1624,7 @@ curl -s "http://$GATEWAY_URL/productpage" --header "Authorization: Bearer un-tok
 
 -----
 
-## Práctica 20: Inyección de Filtros WebAssembly (Wasm)
+## Práctica 19: Inyección de Filtros WebAssembly (Wasm)
 
 **Nivel:** Avanzado
 
