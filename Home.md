@@ -1111,7 +1111,7 @@ spec:
   - retries:
       attempts: 3 # Reintentar 3 veces
       perTryTimeout: 2s # Esperar 2s por intento
-      retryOn: 503 # Solo reintentar si es un 503
+      retryOn: "503" # Solo reintentar si es un 503
     route:
     - destination:
         host: ratings
