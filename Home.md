@@ -1028,19 +1028,24 @@ Ahora, creamos un `VirtualService` que le dice a Istio que espere **solo 1 segun
 Crea el archivo `reviews-vs-timeout.yaml`:
 
 ```yaml
-apiVersion: networking.istio.io/v1alpha3
+apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
-  name: reviews # Sobrescribe el VirtualService de 'reviews'
+  name: reviews # Unico VirtualService para 'reviews'
 spec:
   hosts:
   - reviews
   http:
-  - route:
+  - fault:
+      delay:
+        percentage:
+          value: 100
+        fixedDelay: 2s # 1. INYECTA un retraso de 2 segundos...
+    route:
     - destination:
         host: reviews
         subset: v1
-    timeout: 1s # Aplicamos un timeout de 1s
+    timeout: 1s # 2. ...PERO aplica un timeout de 1 segundo
 ```
 
 Paso 2.3: Aplicar el Timeout
