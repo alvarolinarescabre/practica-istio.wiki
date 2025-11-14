@@ -995,40 +995,11 @@ Paso 2.1: Inyectar un Retraso (Setup)
 
 Para probar un timeout, primero necesitamos un servicio que sea lento. Inyectaremos un retraso de 2 segundos en el servicio `reviews`.
 
-Crea el archivo `reviews-vs-delay-2s.yaml`:
+Crea el archivo `reviews-vs-delay.yaml`:
 
 ```yaml
+# Guarda esto como reviews-timeout-test.yaml
 apiVersion: networking.istio.io/v1alpha3
-kind: VirtualService
-metadata:
-  name: reviews-delay # Nombre temporal
-spec:
-  hosts:
-  - reviews
-  http:
-  - fault:
-      delay:
-        percentage:
-          value: 100
-        fixedDelay: 2s # Un retraso de 2 segundos
-    route:
-    - destination:
-        host: reviews
-        subset: v1
-```
-
-```bash
-kubectl apply -f reviews-vs-delay-2s.yaml
-```
-
-Paso 2.2: Crear el VirtualService con Timeout
-
-Ahora, creamos un `VirtualService` que le dice a Istio que espere **solo 1 segundo** cuando llame a `reviews`.
-
-Crea el archivo `reviews-vs-timeout.yaml`:
-
-```yaml
-apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
   name: reviews # Unico VirtualService para 'reviews'
@@ -1048,13 +1019,11 @@ spec:
     timeout: 1s # 2. ...PERO aplica un timeout de 1 segundo
 ```
 
-Paso 2.3: Aplicar el Timeout
-
 ```bash
-kubectl apply -f reviews-vs-timeout.yaml
+kubectl apply -f reviews-vs-delay.yaml
 ```
 
-*(Nota: El `fault` (retraso) y el `timeout` están ahora en VirtualServices diferentes (`reviews-delay` y `reviews`). Istio los combina. El retraso de 2s se aplica, el timeout de 1s también, y el timeout "gana".)*
+*(Nota: El `fault` (retraso) y el `timeout` están ahora en VirtualServices. El retraso de 2s se aplica, el timeout de 1s también, y el timeout "gana".)*
 
 -----
 
