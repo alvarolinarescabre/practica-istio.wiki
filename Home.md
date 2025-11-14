@@ -663,6 +663,9 @@ Crea el archivo `bookinfo-destination-rules.yaml` (o usa el de los `samples`):
 ```yaml
 # Este archivo ya existe en 'samples/bookinfo/networking/destination-rule-all.yaml'
 # Lo aplicamos para asegurarnos de que los subsets (v1, v2, v3) están definidos.
+
+kubectl create ns defaults
+
 kubectl apply -f samples/bookinfo/networking/destination-rule-all.yaml
 ```
 
@@ -717,7 +720,7 @@ Paso 3.1: Probar como usuario anónimo
 Paso 3.2: Probar como "jason"
 
 1.  En la página de Bookinfo, haz clic en **"Sign in"**.
-2.  Escribe `jason` como "Username" (no se necesita contraseña) y haz clic en "Login".
+2.  Escribe `jason` como "Username", "Password" `jason` y haz clic en "Login".
 3.  **Resultado:** Siempre deberías ver la versión con **estrellas negras** (Reviews v2).
 
 (Haz "Sign out" para las siguientes prácticas).
