@@ -944,7 +944,7 @@ Paso 3.1: Probar la Página
 2.  Refresca la página.
 3.  **Resultado:** La página carga rápido, pero muestra un error en la sección de "Ratings": **"Ratings service is currently unavailable"**.
 
-</deatils>
+</details>
 
 -----
 
