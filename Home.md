@@ -14,19 +14,17 @@
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Un clúster de Kubernetes (ej. Minikube) funcional.
   * `kubectl` configurado para apuntar a tu clúster.
   * `curl` para descargar los archivos.
 
------
-
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Descargar Istio
+Paso 2.1: Descargar Istio
 
 Usamos `curl` para descargar el script de instalación oficial, que a su vez descarga los binarios de Istio para tu sistema operativo.
 
@@ -35,7 +33,7 @@ Usamos `curl` para descargar el script de instalación oficial, que a su vez des
 curl -L https://istio.io/downloadIstio | sh -
 ```
 
-#### Paso 2.2: Entrar al Directorio y Configurar el PATH
+Paso 2.2: Entrar al Directorio y Configurar el PATH
 
 La descarga crea una carpeta (ej. `istio-1.2X.X`).
 
@@ -58,9 +56,9 @@ istioctl install --set profile=demo -y
 
 -----
 
-### 3\. Verificación
+3. Verificación
 
-#### Paso 3.1: Comprobar los Pods de Istio
+Paso 3.1: Comprobar los Pods de Istio
 
 Usa `kubectl` para ver los pods en el namespace `istio-system`.
 
@@ -81,7 +79,6 @@ istiod-d468976dc-fcx4g                  1/1     Running   0          5m12s
 *(Nota: Los addons como Kiali deben instalarse por separado; ver Práctica 4).*
 
 </details>
------
 
 -----
 
@@ -95,11 +92,9 @@ istiod-d468976dc-fcx4g                  1/1     Running   0          5m12s
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado (ver Práctica 1).
-
------
 
 **Solución:**
 <details>
@@ -115,7 +110,7 @@ Istio no inyecta sidecars en todos lados por defecto. Debes "opt-in" (incluir) u
 kubectl label namespace default istio-injection=enabled
 ```
 
-#### Paso 2.2: Desplegar una Aplicación de Ejemplo
+Paso 2.2: Desplegar una Aplicación de Ejemplo
 
 Usaremos `httpbin` de los ejemplos de Istio. Cuando `kubectl` envía este YAML al API server, el *Mutating Webhook* de Istio lo intercepta y "muta" el YAML para añadir el contenedor del sidecar.
 
@@ -126,9 +121,9 @@ kubectl apply -f samples/httpbin/httpbin.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Comprobar los Contenedores del Pod
+Paso 3.1: Comprobar los Contenedores del Pod
 
 Pídele a `kubectl` que muestre los pods en el namespace `default`.
 
@@ -140,8 +135,6 @@ La columna `READY` es la clave. Deberías ver **`2/2`**.
 
   * El primer `2` es el contenedor de tu aplicación (`httpbin`).
   * El segundo `2` es el sidecar `istio-proxy` que se inyectó.
-
-<!-- end list -->
 
 ```
 NAME                       READY   STATUS    RESTARTS   AGE
@@ -164,18 +157,16 @@ httpbin-55cd96544b-j7kvd   2/2     Running   0          1m
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado (Práctica 1).
   * `httpbin` desplegado con sidecar (Práctica 2).
-
------
 
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear el Gateway
+Paso 2.1: Crear el Gateway
 
 El `Gateway` es el "abridor de puertos". Le dice a Istio que escuche en el puerto 80 en el Ingress Gateway y acepte cualquier host (`*`).
 
@@ -198,7 +189,7 @@ spec:
     - "*" # Acepta tráfico para cualquier host
 ```
 
-#### Paso 2.2: Crear el VirtualService
+Paso 2.2: Crear el VirtualService
 
 El `VirtualService` es el "enrutador". Le dice al `Gateway` qué hacer con el tráfico que llega. En este caso, enruta todo el tráfico (`/`) al servicio `httpbin` en el puerto 8000.
 
@@ -225,7 +216,7 @@ spec:
           number: 8000 # Puerto del servicio httpbin
 ```
 
-#### Paso 2.3: Aplicar los Recursos
+Paso 2.3: Aplicar los Recursos
 
 ```bash
 kubectl apply -f httpbin-gateway.yaml
@@ -234,9 +225,9 @@ kubectl apply -f httpbin-virtualservice.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Obtener la IP del Ingress Gateway
+Paso 3.1: Obtener la IP del Ingress Gateway
 
 (Nota: En Minikube, necesitas ejecutar `minikube tunnel` en una terminal separada para que `EXTERNAL-IP` se asigne)
 
@@ -260,7 +251,7 @@ export INGRESS_HOST=$(kubectl -n istio-system get service istio-ingressgateway -
 export GATEWAY_URL=$INGRESS_HOST
 ```
 
-#### Paso 3.2: Probar la funcionalidad
+Paso 3.2: Probar la funcionalidad
 
 Realiza una petición `curl` a una de las rutas de `httpbin` (ej. `/ip` o `/headers`).
 
@@ -288,18 +279,16 @@ Si obtienes una respuesta JSON de `httpbin`, la configuración es exitosa.
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado (Práctica 1).
   * Estar en el directorio de Istio (ej. `istio-1.2X.X`).
-
------
 
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Instalar los Addons
+Paso 2.1: Instalar los Addons
 
 El perfil `demo` ya no instala los addons por defecto. Debemos aplicarlos manualmente desde la carpeta de `samples`.
 
@@ -313,7 +302,7 @@ kubectl apply -f samples/addons/jaeger.yaml
 kubectl apply -f samples/addons/grafana.yaml
 ```
 
-#### Paso 2.2: Esperar a que los Addons se Inicien
+Paso 2.2: Esperar a que los Addons se Inicien
 
 Espera a que todos los pods nuevos estén en `Running` en `istio-system`.
 
@@ -324,7 +313,7 @@ kubectl get pods -n istio-system -w
 
 (Presiona `Ctrl+C` cuando veas `kiali-xxxx`, `jaeger-xxxx`, `grafana-xxxx` y `prometheus-xxxx` todos listos).
 
-#### Paso 2.3: Usar `istioctl dashboard`
+Paso 2.3: Usar `istioctl dashboard`
 
 `istioctl` tiene un comando muy útil que crea un `port-forward` seguro y abre la herramienta correcta en tu navegador.
 
@@ -341,7 +330,7 @@ istioctl dashboard grafana
 
 -----
 
-### 3\. Verificación
+3. Verificación
 
   * **Kiali:** Se abre tu navegador mostrando la UI de Kiali.
   * **Jaeger:** Se abre tu navegador mostrando la UI de Jaeger.
@@ -367,13 +356,11 @@ istioctl dashboard grafana
   * `httpbin` desplegado (Práctica 2).
   * Estar en el directorio de Istio (ej. `istio-1.2X.X`).
 
------
-
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Desplegar un "Cliente"
+Paso 2.1: Desplegar un "Cliente"
 
 Necesitamos otro pod *dentro* de la malla para llamar a `httpbin`. Usaremos la app `sleep` de los ejemplos.
 
@@ -384,7 +371,7 @@ kubectl apply -f samples/sleep/sleep.yaml
 
 Verifica que esté corriendo: `kubectl get pod -l app=sleep` (debe estar `2/2`).
 
-#### Paso 2.2: Abrir Kiali
+Paso 2.2: Abrir Kiali
 
 Abre el dashboard de Kiali si no lo tienes ya.
 
@@ -392,7 +379,7 @@ Abre el dashboard de Kiali si no lo tienes ya.
 istioctl dashboard kiali
 ```
 
-#### Paso 2.3: Generar Tráfico
+Paso 2.3: Generar Tráfico
 
 En una terminal, vamos a "entrar" al pod `sleep` y usar `curl` para llamar al servicio `httpbin`. Repite esto varias veces para que Kiali detecte el tráfico.
 
@@ -403,9 +390,9 @@ kubectl exec deploy/sleep -- curl http://httpbin.default:8000/ip
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Observar el Gráfico de Kiali
+Paso 3.1: Observar el Gráfico de Kiali
 
 1.  En la UI de Kiali que abriste, ve a la sección **Graph**.
 2.  Asegúrate de seleccionar el namespace **default** en la parte superior.
@@ -427,18 +414,16 @@ Deberías ver un gráfico claro con una flecha animada que va desde `sleep` hast
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado (Práctica 1).
   * `httpbin` y `sleep` desplegados (Prácticas 2 y 5).
-
------
 
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Verificar el mTLS Permisivo (por defecto)
+Paso 2.1: Verificar el mTLS Permisivo (por defecto)
 
 La llamada de `sleep` a `httpbin` ya usa mTLS (porque ambos tienen sidecars):
 
@@ -447,7 +432,7 @@ kubectl exec deploy/sleep -- curl http://httpbin.default:8000/ip
 # Funciona (esto es mTLS)
 ```
 
-#### Paso 2.2: Crear la Política `STRICT`
+Paso 2.2: Crear la Política `STRICT`
 
 Vamos a crear una política `PeerAuthentication` que se aplique a todo el namespace `default` y establezca el modo `STRICT`.
 
@@ -464,7 +449,7 @@ spec:
     mode: STRICT
 ```
 
-#### Paso 2.3: Aplicar la Política
+Paso 2.3: Aplicar la Política
 
 ```bash
 kubectl apply -f mtls-strict.yaml
@@ -472,9 +457,9 @@ kubectl apply -f mtls-strict.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Verificación 3.1: El tráfico válido (mTLS) sigue funcionando
+Verificación 3.1: El tráfico válido (mTLS) sigue funcionando
 
 La llamada de `sleep` a `httpbin` (de sidecar a sidecar) sigue funcionando.
 
@@ -483,7 +468,7 @@ kubectl exec deploy/sleep -- curl http://httpbin.default:8000/ip
 # ... Sigue funcionando (¡bien!)
 ```
 
-#### Verificación 3.2: Verificar las Cabeceras (Prueba definitiva)
+Verificación 3.2: Verificar las Cabeceras (Prueba definitiva)
 
 Cuando un sidecar recibe una conexión mTLS, añade una cabecera `X-Forwarded-Client-Cert` a la petición.
 
@@ -503,7 +488,7 @@ Busca en la respuesta JSON. Verás una cabecera que prueba que el certificado de
 }
 ```
 
-#### Verificación 3.3: El tráfico inválido (texto plano) falla
+Verificación 3.3: El tráfico inválido (texto plano) falla
 
 Crearemos un pod *sin sidecar* (en un namespace `legacy` sin inyección) e intentaremos llamar a `httpbin`.
 
@@ -577,18 +562,17 @@ Visita esa URL. Al recargar, las "Reviews" cambiarán aleatoriamente (sin estrel
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado (perfil `demo`).
   * Aplicación `bookinfo` desplegada y accesible (ver arriba).
 
------
 
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear el VirtualService
+Paso 2.1: Crear el VirtualService
 
 Este YAML es casi idéntico al que ya se desplegó con `bookinfo-gateway.yaml`, pero lo aplicamos para asegurar que el tráfico para `/productpage` y `/static` se dirige al servicio `productpage`.
 
@@ -623,7 +607,7 @@ spec:
           number: 9080
 ```
 
-#### Paso 2.2: Aplicar el Recurso
+Paso 2.2: Aplicar el Recurso
 
 ```bash
 kubectl apply -f bookinfo-vs-productpage.yaml
@@ -631,9 +615,9 @@ kubectl apply -f bookinfo-vs-productpage.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar la Funcionalidad
+Paso 3.1: Probar la Funcionalidad
 
 Visita tu URL de Bookinfo (`http://$GATEWAY_URL/productpage`).
 
@@ -658,13 +642,11 @@ Visita tu URL de Bookinfo (`http://$GATEWAY_URL/productpage`).
 
   * `bookinfo` desplegado y accesible.
 
------
-
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear las DestinationRules
+Paso 2.1: Crear las DestinationRules
 
 Istio necesita saber cómo encontrar las versiones `v1`, `v2` y `v3`. Usamos `DestinationRule` para definir "subsets" (subconjuntos) basados en las etiquetas de los pods.
 
@@ -676,7 +658,7 @@ Crea el archivo `bookinfo-destination-rules.yaml` (o usa el de los `samples`):
 kubectl apply -f samples/bookinfo/networking/destination-rule-all.yaml
 ```
 
-#### Paso 2.2: Crear el VirtualService Basado en Header
+Paso 2.2: Crear el VirtualService Basado en Header
 
 Ahora, creamos un `VirtualService` para el servicio `reviews`.
 
@@ -708,7 +690,7 @@ spec:
         subset: v1 # Enviar a v1 (sin estrellas)
 ```
 
-#### Paso 2.3: Aplicar el VirtualService
+Paso 2.3: Aplicar el VirtualService
 
 ```bash
 kubectl apply -f reviews-vs-jason.yaml
@@ -716,15 +698,15 @@ kubectl apply -f reviews-vs-jason.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar como usuario anónimo
+Paso 3.1: Probar como usuario anónimo
 
 1.  Ve a tu URL `http://$GATEWAY_URL/productpage` en un navegador.
 2.  Refresca la página varias veces.
 3.  **Resultado:** Siempre deberías ver la versión **sin estrellas** (Reviews v1).
 
-#### Paso 3.2: Probar como "jason"
+Paso 3.2: Probar como "jason"
 
 1.  En la página de Bookinfo, haz clic en **"Sign in"**.
 2.  Escribe `jason` como "Username" (no se necesita contraseña) y haz clic en "Login".
@@ -751,13 +733,11 @@ kubectl apply -f reviews-vs-jason.yaml
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` de la Práctica 8 aplicadas (para que Istio conozca `v1` y `v3`).
 
------
-
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear el VirtualService de División de Tráfico
+Paso 2.1: Crear el VirtualService de División de Tráfico
 
 Vamos a crear un `VirtualService` para `reviews` que use el campo `weight` (peso) para dividir el tráfico.
 
@@ -783,7 +763,7 @@ spec:
       weight: 10 # 10% del tráfico
 ```
 
-#### Paso 2.2: Aplicar el VirtualService
+Paso 2.2: Aplicar el VirtualService
 
 ```bash
 kubectl apply -f reviews-vs-canary-90-10.yaml
@@ -791,19 +771,19 @@ kubectl apply -f reviews-vs-canary-90-10.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Generar Tráfico
+Paso 3.1: Generar Tráfico
 
 1.  Ve a `http://$GATEWAY_URL/productpage` (asegúrate de estar "Signed out").
 2.  Refresca la página repetidamente (unas 10-20 veces).
 
-#### Paso 3.2: Observar el Resultado
+Paso 3.2: Observar el Resultado
 
   * La mayoría de las veces (aprox. 90%), verás la versión **sin estrellas** (Reviews v1).
   * Ocasionalmente (aprox. 10%), verás la versión con **estrellas rojas** (Reviews v3).
 
-#### Paso 3.3: Verificación con Kiali
+Paso 3.3: Verificación con Kiali
 
 1.  Abre Kiali: `istioctl dashboard kiali`
 2.  Ve al "Graph" del namespace `default` y activa "Traffic Distribution".
@@ -823,7 +803,7 @@ kubectl apply -f reviews-vs-canary-90-10.yaml
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` aplicadas (Práctica 8).
@@ -841,7 +821,7 @@ kubectl apply -f reviews-vs-jason.yaml
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear el VirtualService con Inyección de Retraso
+Paso 2.1: Crear el VirtualService con Inyección de Retraso
 
 Vamos a inyectar un retraso de 7 segundos en las llamadas al servicio `ratings`, pero **solo** para el usuario `jason` (que está viendo `reviews:v2`).
 
@@ -875,7 +855,7 @@ spec:
         subset: v1
 ```
 
-#### Paso 2.2: Aplicar el VirtualService
+Paso 2.2: Aplicar el VirtualService
 
 ```bash
 kubectl apply -f ratings-vs-delay.yaml
@@ -883,15 +863,15 @@ kubectl apply -f ratings-vs-delay.yaml
 
 -----
 
-### 3\. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar como usuario anónimo
+Paso 3.1: Probar como usuario anónimo
 
 1.  Ve a `http://$GATEWAY_URL/productpage` (Signed out).
 2.  Refresca la página.
 3.  **Resultado:** La página carga instantáneamente (mostrando "Reviews v1").
 
-#### Paso 3.2: Probar como "jason"
+Paso 3.2: Probar como "jason"
 
 1.  Haz "Sign in" como `jason`.
 2.  **Resultado:** La página tardará 7 segundos en cargar. Verás las "Reviews v2" (estrellas negras) y, después de los 7 segundos, aparecerán las estrellas (que vienen del servicio `ratings`).
@@ -922,9 +902,9 @@ kubectl apply -f ratings-vs-delay.yaml
 kubectl delete virtualservice ratings
 ```
 
------
-
-### 2. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
 #### Paso 2.1: Crear el VirtualService con Inyección de Abort
 
@@ -960,9 +940,9 @@ kubectl apply -f ratings-vs-abort.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar la Página
+Paso 3.1: Probar la Página
 
 1.  Ve a `http://$GATEWAY_URL/productpage`. (No importa si estás logueado o no).
 2.  Refresca la página.
@@ -982,11 +962,10 @@ kubectl apply -f ratings-vs-abort.yaml
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` aplicadas (Práctica 8).
-
 
 ```bash
 # Limpiemos la inyección de fallos anterior
@@ -995,9 +974,11 @@ kubectl delete virtualservice ratings
 
 -----
 
-### 2. Pasos (Solución)
+**Solución:**
+<details>
+<summary><b>Solución</b></summary>
 
-#### Paso 2.1: Inyectar un Retraso (Setup)
+Paso 2.1: Inyectar un Retraso (Setup)
 
 Para probar un timeout, primero necesitamos un servicio que sea lento. Inyectaremos un retraso de 2 segundos en el servicio `reviews`.
 
@@ -1027,7 +1008,7 @@ spec:
 kubectl apply -f reviews-vs-delay-2s.yaml
 ```
 
-#### Paso 2.2: Crear el VirtualService con Timeout
+Paso 2.2: Crear el VirtualService con Timeout
 
 Ahora, creamos un `VirtualService` que le dice a Istio que espere **solo 1 segundo** cuando llame a `reviews`.
 
@@ -1049,7 +1030,7 @@ spec:
     timeout: 1s # Aplicamos un timeout de 1s
 ```
 
-#### Paso 2.3: Aplicar el Timeout
+Paso 2.3: Aplicar el Timeout
 
 ```bash
 kubectl apply -f reviews-vs-timeout.yaml
@@ -1059,9 +1040,9 @@ kubectl apply -f reviews-vs-timeout.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar la Página
+Paso 3.1: Probar la Página
 
 1.  Ve a `http://$GATEWAY_URL/productpage`.
 2.  Refresca la página.
@@ -1083,7 +1064,7 @@ kubectl apply -f reviews-vs-timeout.yaml
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` aplicadas (Práctica 8).
@@ -1094,7 +1075,7 @@ kubectl apply -f reviews-vs-timeout.yaml
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Inyectar un Fallo Intermitente (Setup)
+Paso 2.1: Inyectar un Fallo Intermitente (Setup)
 
 Para probar los reintentos, haremos que `ratings` falle un 50% de las veces.
 
@@ -1126,7 +1107,8 @@ kubectl apply -f ratings-vs-abort-50.yaml
 
 *Verificación rápida:* Si refrescas `productpage`, verás que las estrellas "Ratings" aparecen y desaparecen aleatoriamente.
 
-#### Paso 2.2: Crear el VirtualService con Retries
+
+Paso 2.2: Crear el VirtualService con Retries
 
 Ahora, le diremos a Istio que cuando llame a `ratings`, si obtiene un error 503, debe reintentarlo 3 veces.
 
@@ -1151,7 +1133,7 @@ spec:
         subset: v1
 ```
 
-#### Paso 2.3: Aplicar los Retries
+Paso 2.3: Aplicar los Retries
 
 ```bash
 kubectl apply -f ratings-vs-retries.yaml
@@ -1159,9 +1141,9 @@ kubectl apply -f ratings-vs-retries.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar la Página
+Paso 3.1: Probar la Página
 
 1.  Ve a `http://$GATEWAY_URL/productpage`.
 2.  Refresca la página varias veces.
@@ -1183,18 +1165,16 @@ kubectl apply -f ratings-vs-retries.yaml
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * `bookinfo` desplegado y accesible.
   * `DestinationRules` base aplicadas (Práctica 8).
-
------
 
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear el Circuit Breaker (Outlier Detection)
+Paso 2.1: Crear el Circuit Breaker (Outlier Detection)
 
 Editaremos la `DestinationRule` del servicio `reviews`. Le diremos a los *clientes* (como `productpage`) que vigilen los pods de `reviews`.
 
@@ -1226,7 +1206,7 @@ spec:
       baseEjectionTime: 1m # ...expulsar el pod por 1 minuto.
 ```
 
-#### Paso 2.2: Aplicar el Circuit Breaker
+Paso 2.2: Aplicar el Circuit Breaker
 
 ```bash
 kubectl apply -f reviews-dr-circuit-breaker.yaml
@@ -1234,9 +1214,9 @@ kubectl apply -f reviews-dr-circuit-breaker.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Verificar Estadísticas de Envoy
+Paso 3.1: Verificar Estadísticas de Envoy
 
 Esta práctica es difícil de verificar visualmente. Usaremos `istioctl` para ver si Envoy ha detectado la expulsión (outlier detection).
 
@@ -1271,13 +1251,11 @@ Esta práctica es difícil de verificar visualmente. Usaremos `istioctl` para ve
   * `bookinfo` desplegado y accesible.
   * (Limpia cualquier `VirtualService` de prácticas anteriores).
 
------
-
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear la Política Deny-All
+Paso 2.1: Crear la Política Deny-All
 
 Vamos a denegar todo el tráfico en el namespace `default`. Una política con un selector vacío se aplica a todo en el namespace. Si no tiene reglas `ALLOW`, deniega todo.
 
@@ -1293,7 +1271,7 @@ spec:
   {} # Una regla vacía en un namespace deniega todo en ese namespace
 ```
 
-#### Paso 2.2: Aplicar la Política
+Paso 2.2: Aplicar la Política
 
 ```bash
 kubectl apply -f deny-all-default.yaml
@@ -1301,9 +1279,9 @@ kubectl apply -f deny-all-default.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar la Página
+Paso 3.1: Probar la Página
 
 1.  Ve a `http://$GATEWAY_URL/productpage`.
 2.  Refresca la página.
@@ -1327,8 +1305,6 @@ kubectl apply -f deny-all-default.yaml
 
   * La política `deny-all-default.yaml` de la Práctica 15 debe estar aplicada.
   * mTLS en modo `PERMISSIVE` o `STRICT`.
-
------
 
 **Solución:**
 <details>
@@ -1361,7 +1337,7 @@ spec:
         methods: ["GET"]
 ```
 
-#### Paso 2.2: Aplicar la Política
+Paso 2.2: Aplicar la Política
 
 ```bash
 kubectl apply -f allow-ingress-to-productpage.yaml
@@ -1369,9 +1345,9 @@ kubectl apply -f allow-ingress-to-productpage.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar la Página
+Paso 3.1: Probar la Página
 
 1.  (Asegúrate de que `deny-all` sigue activo).
 2.  Ve a `http://$GATEWAY_URL/productpage`.
@@ -1417,7 +1393,7 @@ kubectl apply -f allow-ingress-to-productpage.yaml
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado y `sleep` pod corriendo.
   * Verifica que el tráfico sale directamente:
@@ -1426,13 +1402,11 @@ kubectl apply -f allow-ingress-to-productpage.yaml
     # Debería devolver 200
     ```
 
------
-
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear un ServiceEntry
+Paso 2.1: Crear un ServiceEntry
 
 Registramos `httpbin.org` en la malla.
 
@@ -1454,7 +1428,7 @@ spec:
   location: MESH_EXTERNAL
 ```
 
-#### Paso 2.2: Crear un Gateway de Salida (Egress)
+Paso 2.2: Crear un Gateway de Salida (Egress)
 
 Vinculamos un `Gateway` al pod `istio-egressgateway`.
 
@@ -1477,7 +1451,7 @@ spec:
     - httpbin.org # Solo para este host
 ```
 
-#### Paso 2.3: Crear el VirtualService para enrutar al Egress
+Paso 2.3: Crear el VirtualService para enrutar al Egress
 
 Interceptamos las llamadas a `httpbin.org` y las redirigimos al Egress Gateway.
 
@@ -1513,7 +1487,7 @@ spec:
       weight: 100
 ```
 
-#### Paso 2.4: Aplicar los Recursos
+Paso 2.4: Aplicar los Recursos
 
 ```bash
 kubectl apply -f se-httpbin.yaml
@@ -1523,9 +1497,9 @@ kubectl apply -f vs-route-to-egress.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar la Conectividad
+Paso 3.1: Probar la Conectividad
 
 La llamada `curl` debe seguir funcionando.
 
@@ -1563,18 +1537,16 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado y `sleep` pod corriendo.
   * (Limpia la Práctica 17 si la hiciste).
-
------
 
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear el ServiceEntry
+Paso 2.1: Crear el ServiceEntry
 
 Vamos a registrar `httpbin.org` en la malla.
 
@@ -1596,7 +1568,7 @@ spec:
   location: MESH_EXTERNAL # Indica que es un servicio fuera de la malla
 ```
 
-#### Paso 2.2: Aplicar el ServiceEntry
+Paso 2.2: Aplicar el ServiceEntry
 
 ```bash
 kubectl apply -f se-httpbin-simple.yaml
@@ -1604,9 +1576,9 @@ kubectl apply -f se-httpbin-simple.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar la Conectividad de Nuevo
+Paso 3.1: Probar la Conectividad de Nuevo
 
 La petición `curl` debe seguir funcionando.
 
@@ -1615,7 +1587,7 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 # Debería devolver 200
 ```
 
-#### Paso 3.2: Verificación con Kiali (La prueba clave)
+Paso 3.2: Verificación con Kiali (La prueba clave)
 
 1.  Abre Kiali: `istioctl dashboard kiali`
 2.  Ve al "Graph" del namespace `default` y activa "Traffic Animation".
@@ -1638,19 +1610,17 @@ kubectl exec deploy/sleep -- curl -sL -o /dev/null -w "%{http_code}\n" http://ht
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado.
   * Aplicación `bookinfo` desplegada y accesible.
   * Obtener la URL de `bookinfo` (`http://$GATEWAY_URL/productpage`).
 
------
-
 **Solución:**
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear la Política de Autenticación (RequestAuthentication)
+Paso 2.1: Crear la Política de Autenticación (RequestAuthentication)
 
 Le decimos a Istio *cómo* validar un JWT si lo encuentra. Usaremos un set de llaves (JWKS) de ejemplo de Istio.
 
@@ -1671,7 +1641,7 @@ spec:
     jwksUri: "https://raw.githubusercontent.com/istio/istio/release-1.20/security/tools/jwt/samples/jwks.json"
 ```
 
-#### Paso 2.2: Aplicar la Política de Autenticación
+Paso 2.2: Aplicar la Política de Autenticación
 
 ```bash
 kubectl apply -f jwt-request-auth.yaml
@@ -1679,7 +1649,7 @@ kubectl apply -f jwt-request-auth.yaml
 
 *En este punto, la página sigue funcionando para todos. Istio sabe cómo validar el JWT, pero no lo exige.*
 
-#### Paso 2.3: Crear la Política de Autorización (AuthorizationPolicy)
+Paso 2.3: Crear la Política de Autorización (AuthorizationPolicy)
 
 Ahora, *exigimos* la autenticación. Creamos una `AuthorizationPolicy` que aplica una regla `ALLOW` solo a las peticiones que tengan un principal JWT válido.
 
@@ -1703,7 +1673,7 @@ spec:
         requestPrincipals: ["testing@secure.istio.io/testing@secure.istio.io"]
 ```
 
-#### Paso 2.4: Aplicar la Política de Autorización
+Paso 2.4: Aplicar la Política de Autorización
 
 ```bash
 kubectl apply -f jwt-authz-policy.yaml
@@ -1711,14 +1681,14 @@ kubectl apply -f jwt-authz-policy.yaml
 
 -----
 
-### 3. Verificación
+3. Verificación
 
-#### Paso 3.1: Probar sin Token
+Paso 3.1: Probar sin Token
 
 1.  Abre tu URL `http://$GATEWAY_URL/productpage` en un navegador (asegúrate de estar "Signed out").
 2.  **Resultado:** Verás un error **`RBAC: access denied`**.
 
-#### Paso 3.2: Obtener un Token de Prueba (Simulado)
+Paso 3.2: Obtener un Token de Prueba (Simulado)
 
 1.  Obtén un token de prueba (de los ejemplos de Istio):
     ```bash
@@ -1726,7 +1696,7 @@ kubectl apply -f jwt-authz-policy.yaml
     ```
 2.  Obtén tu `GATEWAY_URL` (de las prácticas anteriores).
 
-#### Paso 3.3: Probar con un Token Válido
+Paso 3.3: Probar con un Token Válido
 
 Realiza una petición `curl` al Ingress Gateway, añadiendo el encabezado `Authorization`.
 
@@ -1736,7 +1706,7 @@ curl -s "http://$GATEWAY_URL/productpage" --header "Authorization: Bearer $TOKEN
 
   * **Resultado:** Deberías obtener un **`200`**.
 
-#### Paso 3.4: Probar con un Token Inválido
+Paso 3.4: Probar con un Token Inválido
 
 ```bash
 curl -s "http://$GATEWAY_URL/productpage" --header "Authorization: Bearer un-token-falso" -o /dev/null -w "%{http_code}\n"
@@ -1760,7 +1730,7 @@ curl -s "http://$GATEWAY_URL/productpage" --header "Authorization: Bearer un-tok
 
 -----
 
-### 1. Requisitos Previos
+1. Requisitos Previos
 
   * Istio instalado (perfil `demo`).
   * Namespace `default` con inyección habilitada.
@@ -1772,7 +1742,7 @@ curl -s "http://$GATEWAY_URL/productpage" --header "Authorization: Bearer un-tok
 <details>
 <summary><b>Solución</b></summary>
 
-#### Paso 2.1: Crear el Recurso `WasmPlugin`
+Paso 2.1: Crear el Recurso `WasmPlugin`
 
 Le decimos a `istiod` que inyecte un plugin Wasm (desde una imagen OCI pública) en los sidecars de `httpbin` y que configure ese plugin para añadir una cabecera a las respuestas.
 
@@ -1803,21 +1773,21 @@ spec:
         "X-Wasm-Injected": "hola-desde-wasm"
 ```
 
-#### Paso 2.2: Aplicar el Recurso
+Paso 2.2: Aplicar el Recurso
 
 ```bash
 kubectl apply -f httpbin-wasm-plugin.yaml
 ```
 
-#### Paso 2.3: Esperar la Sincronización
+Paso 2.3: Esperar la Sincronización
 
 `istiod` detectará esto y enviará la nueva configuración a los sidecars de `httpbin`. (Puede tardar unos segundos).
 
 -----
 
-### 3\. Verificación
+3. Verificación
 
-#### Paso 3.1: Comprobar el Estado del Plugin
+Paso 3.1: Comprobar el Estado del Plugin
 
 1.  Obtén el nombre del pod `httpbin`:
     ```bash
@@ -1829,7 +1799,7 @@ kubectl apply -f httpbin-wasm-plugin.yaml
     ```
     Deberías ver una entrada para `header-injector-httpbin` con el estado `"VmStatus": "Ok"` o `"PluginStatus": "Ok"`.
 
-#### Paso 3.2: Realizar una Petición (La prueba final)
+Paso 3.2: Realizar una Petición (La prueba final)
 
 Usaremos `sleep` para llamar a `httpbin`. Usaremos `curl -v` (verbose) para poder ver las **cabeceras de respuesta**.
 
@@ -1837,7 +1807,7 @@ Usaremos `sleep` para llamar a `httpbin`. Usaremos `curl -v` (verbose) para pode
 kubectl exec deploy/sleep -- curl -v http://httpbin.default:8000/ip
 ```
 
-#### Paso 3.3: Inspeccionar la Salida
+Paso 3.3: Inspeccionar la Salida
 
 Busca en la salida de `curl` las líneas que empiezan con `<` (cabeceras de respuesta).
 
